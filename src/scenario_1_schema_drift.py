@@ -18,7 +18,7 @@ def main() -> None:
     silver = df.select(
         "order_id",
         "customer_id",
-        F.col("order_amount").cast("double").alias("gross_amount"),
+        F.col("total_amount").cast("double").alias("gross_amount"),
         "order_date",
     )
     silver.write.mode("overwrite").saveAsTable(f"{full_schema}.orders_silver_s1")
