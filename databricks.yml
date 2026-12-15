@@ -1,0 +1,19 @@
+
+bundle:
+  name: zeroops_chaos_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Target Unity Catalog
+    default: main
+  schema:
+    description: Isolated sandbox schema for ZeroOps chaos tests
+    default: zeroops_chaos_lab
+
+targets:
+  dev:
+    mode: development
+    default: true

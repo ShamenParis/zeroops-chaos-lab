@@ -1,0 +1,70 @@
+
+resources:
+  jobs:
+    chaos_00_seed_bronze:
+      name: "[Chaos 00] Seed Bronze Tables"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: seed_bronze
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/seed_bronze.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+    chaos_01_schema_drift:
+      name: "[Chaos 01] Schema Drift (Renamed Column)"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: transform_orders
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/scenario_1_schema_drift.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+    chaos_02_bad_cast:
+      name: "[Chaos 02] Dirty String ANSI Cast"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: calc_discounts
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/scenario_2_bad_cast.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+
+    chaos_03_join_fanout:
+      name: "[Chaos 03] Upstream Join Fan-Out"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+      tasks:
+        - task_key: enrich_orders
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/scenario_3_join_fanout.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
