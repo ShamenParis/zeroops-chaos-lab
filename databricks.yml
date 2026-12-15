@@ -8,7 +8,7 @@ include:
 variables:
   catalog:
     description: Target Unity Catalog
-    default: main
+    default: demos
   schema:
     description: Isolated sandbox schema for ZeroOps chaos tests
     default: zeroops_chaos_lab
