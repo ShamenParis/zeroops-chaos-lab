@@ -1,6 +1,7 @@
 
 import argparse
-from pyspark.sql import SparkSession
+from pyspark.sql import SparkSession, Window
+from pyspark.sql import functions as F
 
 
 def main() -> None:
@@ -13,9 +14,15 @@ def main() -> None:
     full_schema = f"{args.catalog}.{args.schema}"
 
     orders = spark.table(f"{full_schema}.orders_bronze")
-    customers = spark.table(f"{full_schema}.customers_bronze")
+    customers_history = spark.table(f"{full_schema}.customers_bronze")
 
-    # Bug: customers_bronze has duplicate customer_id rows, causing a join fan-out
+    # customers_bronze is append-only history; latest record per customer_id is max(updated_at)
+    latest = Window.partitionBy("customer_id").orderBy(F.col("updated_at").desc())
+    customers = (
+        customers_history.withColumn("_rn", F.row_number().over(latest))
+        .filter(F.col("_rn") == 1)
+        .drop("_rn")
+    )
     enriched = orders.join(customers, on="customer_id", how="left")
 
     in_count = orders.count()
